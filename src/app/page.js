@@ -84,6 +84,7 @@ function App(){
   const { user, error, isLoading } = useUser();
   // open and close modals
   const [showModal, setShowModal] = useState(false);
+  const [userinfo, setuserinfo] = useState(null)
 
   const getTotalBgList = async () => {
     const response = await fetch(URL+"bg/");
@@ -110,20 +111,6 @@ function App(){
     getTotalBgList();
   };
 
-  const createNewUser = async () => {
-    await fetch("http://localhost:4000/user", {
-      method: "POST",
-      headers: {
-          "Content-Type": "Application/json",
-      },
-      body: JSON.stringify({
-        username: "John",
-        email: "JhnDoe",
-        user_id: "12345"
-      }),
-    });
-  };
-
   const updateTotalBgList = async (bg, id) => {
     await fetch(URL + id, {
         method: 'PUT',
@@ -142,6 +129,12 @@ function App(){
     getTotalBgList();
   }
 
+  const getUserInfo = async () => {
+    let encoded = encodeURI(user.sub)
+    const response = await fetch(URL+"user/"+encoded);
+    const data = await response.json();
+    setuserinfo(data[0]);
+};
 
 
   const handleChange = (event) => {
@@ -171,48 +164,27 @@ function App(){
   )
 
   if (error) return <div>{error.message}</div>;
+  
+  // useEffect(() => {
+  //   getUserInfo()
+  // }, []);
 
 
-
-  if (user) {
-
-    // useEffect(() => {
-    //   getGroupList()
-    // }, []);
-
-    return (
+  if (user) {return (
       <div className="App">
         {/* show list of groups here */}
         <button
         className="bg-pink-500 text-white active:bg-pink-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
         type="button"
         onClick={() => modaltoggle()}
-      >
+        >
         Create new Group
-      </button>
-
-      <button
-        className="bg-pink-500 text-white active:bg-pink-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
-        type="button"
-        onClick={() => createNewUser()}
-      >
-      Create user
-      </button>
-      <CreateGroup user={user} getGroupList={getGroupList} URL={URL} modal={showModal} modaltoggle={modaltoggle}/>
+        </button>
+        <CreateGroup user={user} getGroupList={getGroupList} URL={URL} modal={showModal} modaltoggle={modaltoggle}/>
       </div>
-    )
+    )}
   }
-  return (
-    <button
-    className="bg-pink-500 text-white active:bg-pink-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
-    type="button"
-    onClick={() => createNewUser()}
-  >
-  Create user
-  </button>
-  )
 
-}
 
 export default App;
 
