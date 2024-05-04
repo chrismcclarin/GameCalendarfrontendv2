@@ -9,8 +9,10 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@auth0/nextjs-auth0": "^3.5.0",
     "@uidotdev/usehooks": "^2.4.1",
     "fastest-levenshtein": "^1.0.16",
+    "nanoid": "^5.0.7",
     "next": "14.0.2",
     "papaparse": "^5.4.1",
     "react": "^18.2.0",
