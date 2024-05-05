@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import "./globals.css"
 import CreateGroup from './components/createGroup';
+import GroupHomePage from './groupHomePage/page';
 
 function App(){
   const bgform = {
@@ -84,7 +85,14 @@ function App(){
   const { user, error, isLoading } = useUser();
   // open and close modals
   const [showModal, setShowModal] = useState(false);
-  const [userinfo, setuserinfo] = useState(null)
+  const [userinfo, setuserinfo] = useState(null);
+
+  const getGroupList = async () => {
+      let encoded = encodeURI(user.sub)
+      const response = await fetch(URL+"group/"+encoded);
+      const data = await response.json();
+      setGroupList(data);
+  };
 
   const getTotalBgList = async () => {
     const response = await fetch(URL+"bg/");
@@ -92,11 +100,6 @@ function App(){
     setTotalBgList(data);
   };
 
-  const getGroupList = async () => {
-    const response = await fetch(URL+"group/");
-    const data = await response.json();
-    setGroupList(data);
-  };
 
   const createNewBg = async (bg) => {
     // make post request to create game
@@ -180,7 +183,8 @@ function App(){
         >
         Create new Group
         </button>
-        <CreateGroup user={user} getGroupList={getGroupList} URL={URL} modal={showModal} modaltoggle={modaltoggle}/>
+        <CreateGroup user={user} URL={URL} modal={showModal} modaltoggle={modaltoggle} getGroupList={getGroupList}/>
+        <GroupHomePage getGroupList={getGroupList} GroupList={GroupList}/>
       </div>
     )}
   }
