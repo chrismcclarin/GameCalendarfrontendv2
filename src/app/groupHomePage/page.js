@@ -1,34 +1,33 @@
 'use client';
 import { useState, useEffect } from 'react';
 import {nanoid} from 'nanoid'
+import {  useSearchParams  } from 'next/navigation'
 
-// List of all the groups for the logged in User
-function GroupHomePage({GroupList, getGroupList}){
-    // const [GroupList, setGroupList] = useState(null);
+// A groups home page
+function GroupHomePage(){
+    const [Group, setGroup] = useState(null);
+    const [UserList, setUserList] = useState(null);
 
-    // const getGroupList = async () => {
-    //     let encoded = encodeURI(user.sub)
-    //     const response = await fetch(URL+"group/"+encoded);
-    //     const data = await response.json();
-    //     setGroupList(data);
-    // };
+    const URL = `http://localhost:4000/`;
+    const Router =  useSearchParams().get('id')
 
-    function groupListing() {
-        return (
-            <ul>
-                {GroupList.map((group)=>{
-                    return <li key={nanoid()}>{group.Name}</li>
-                })}
-            </ul>
-        )
-    }
+    const getGroup = async () => {
+        let encoded = encodeURI(Router)
+        const response = await fetch(URL+"group/"+encoded);
+        const data = await response.json();
+        await Promise.all(data.Userlist.map(id => {
+            return fetch(URL+"user/"+encodeURI(id)).then(resp => resp.json())
+        })).then(list => setUserList(list.flat()))
+        setGroup(data)
+    };
+
     useEffect(() => {
-        getGroupList()
+        getGroup()
     }, []);
 
     return (
         <div>
-            {GroupList && groupListing()}
+            You found the page
         </div>
     );
 }

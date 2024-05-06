@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import "./globals.css"
 import CreateGroup from './components/createGroup';
-import GroupHomePage from './groupHomePage/page';
+import UserHome from './userHome/UserHomePage';
 
 function App(){
   const bgform = {
@@ -84,12 +84,12 @@ function App(){
   // User information
   const { user, error, isLoading } = useUser();
   // open and close modals
-  const [showModal, setShowModal] = useState(false);
+  const [groupModal, setGroupModal] = useState(false);
   const [userinfo, setuserinfo] = useState(null);
 
   const getGroupList = async () => {
       let encoded = encodeURI(user.sub)
-      const response = await fetch(URL+"group/"+encoded);
+      const response = await fetch(URL+"groupList/"+encoded);
       const data = await response.json();
       setGroupList(data);
   };
@@ -157,7 +157,7 @@ function App(){
   }
 
   function modaltoggle() {
-    setShowModal(!showModal)
+    setGroupModal(!groupModal)
   }
 
   if (isLoading) return (
@@ -177,14 +177,14 @@ function App(){
       <div className="App">
         {/* show list of groups here */}
         <button
-        className="bg-pink-500 text-white active:bg-pink-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+        className="bg-pink-500 text-white active:bg-blue-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
         type="button"
         onClick={() => modaltoggle()}
         >
         Create new Group
         </button>
-        <CreateGroup user={user} URL={URL} modal={showModal} modaltoggle={modaltoggle} getGroupList={getGroupList}/>
-        <GroupHomePage getGroupList={getGroupList} GroupList={GroupList}/>
+        <CreateGroup user={user} URL={URL} modal={groupModal} modaltoggle={modaltoggle} getGroupList={getGroupList}/>
+        <UserHome getGroupList={getGroupList} GroupList={GroupList} URL={URL}/>
       </div>
     )}
   }

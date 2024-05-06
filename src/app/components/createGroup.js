@@ -10,9 +10,8 @@ function CreateGroup({user, URL, modal, modaltoggle, getGroupList}){
     const groupForm = {
         Name: "",
         Userlist: [
-            {user_id : user.sub}
+            user.sub
         ],
-        group_id: nanoid()
     }
 
 
