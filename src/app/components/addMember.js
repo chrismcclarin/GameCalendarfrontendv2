@@ -1,25 +1,14 @@
 'use client'
-import {nanoid} from 'nanoid'
 import { useState } from 'react';
 
-function AddMember({URL, group, modaltoggle, modal, setgroup}){
+function AddMember({URL, group, modaltoggle, modal}){
     const [userSearch, setuserSearch] = useState("")
-    const [userinfo, setuserinfo] = useState()
-
-
-
-    const addGroupMember = async (data) => {
-        if(group.Userlist.includes(data[0].user_id))
-            return alert("Already in the group")
-        
-    };
 
     const handleChange = (event) => {
         setuserSearch(event.target.value)   
     }
 
-    const onSubmit = (event) => {
-        // event.preventDefault();
+    const onSubmit = () => {
         if(group.Userlist.includes(userSearch.user_id)){
             setuserSearch()
             modaltoggle()
@@ -46,11 +35,7 @@ function AddMember({URL, group, modaltoggle, modal, setgroup}){
             });
         }
     }
-    // console.log(group)
 
-    // useEffect(() => {
-    //     getUserInfo()
-    //   }, []);
 
 if (modal) return (
         <div
@@ -73,9 +58,9 @@ if (modal) return (
                             <button
                                 className="bg-emerald-500 text-white active:bg-emerald-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
                                 type="button"
-                                onClick={(e)=>onSubmit(e)}
+                                onClick={()=>onSubmit()}
                             >
-                                Create Group
+                                Add Member
                             </button>
                         </div>
                     </form>

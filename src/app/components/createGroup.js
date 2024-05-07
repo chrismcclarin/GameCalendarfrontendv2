@@ -1,11 +1,7 @@
 'use client'
-import {nanoid} from 'nanoid'
 import { useState } from 'react';
 
 function CreateGroup({user, URL, modal, modaltoggle, getGroupList}){
-    
-    // const [userinfo, setuserinfo] = useState(null)
-
 
     const groupForm = {
         Name: "",
@@ -14,22 +10,13 @@ function CreateGroup({user, URL, modal, modaltoggle, getGroupList}){
         ],
     }
 
-
     const [newGroup, setNewGroup] = useState(groupForm)
-
-    // const getUserInfo = async () => {
-    //     let encoded = encodeURI(user.sub)
-    //     const response = await fetch(URL+"user/"+encoded);
-    //     const data = await response.json();
-    //     setuserinfo(data[0]);
-    // };
 
     const handleChange = (event) => {
         setNewGroup({...newGroup, [event.target.id]: event.target.value})
       }
     
-      const onSubmit = (event) => {
-        // event.preventDefault();        
+      const onSubmit = () => {      
         createNewGroup(newGroup);
         setNewGroup(groupForm)
         modaltoggle()
@@ -45,10 +32,6 @@ function CreateGroup({user, URL, modal, modaltoggle, getGroupList}){
         });
         getGroupList()
     }
-
-    // useEffect(() => {
-    //     getUserInfo()
-    //   }, []);
 
 if (modal) return (
         <div
@@ -71,7 +54,7 @@ if (modal) return (
                             <button
                                 className="bg-emerald-500 text-white active:bg-emerald-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
                                 type="button"
-                                onClick={(e)=>onSubmit(e)}
+                                onClick={()=>onSubmit()}
                             >
                                 Create Group
                             </button>
@@ -92,3 +75,15 @@ if (modal) return (
 }
 
 export default CreateGroup;
+
+    
+    // const [userinfo, setuserinfo] = useState(null)
+    // const getUserInfo = async () => {
+    //     let encoded = encodeURI(user.sub)
+    //     const response = await fetch(URL+"user/"+encoded);
+    //     const data = await response.json();
+    //     setuserinfo(data[0]);
+    // };
+        // useEffect(() => {
+    //     getUserInfo()
+    //   }, []);

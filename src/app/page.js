@@ -73,7 +73,7 @@ function App(){
   const [date, setDate] = useState();
   // bglist controls the data from the database
   const [totalbgList, setTotalBgList] = useState(null);
-  // bglist controls the data from the database
+  // grouplist is the list of groups associated with a user
   const [GroupList, setGroupList] = useState(null);
   // grabs basic list for sorted list component.
   const [bgList, setBgList] = useState(null);
@@ -83,9 +83,8 @@ function App(){
   const [show, setShow] = useState(null)
   // User information
   const { user, error, isLoading } = useUser();
-  // open and close modals
+  // open and close the create group modal
   const [groupModal, setGroupModal] = useState(false);
-  const [userinfo, setuserinfo] = useState(null);
 
   const getGroupList = async () => {
       let encoded = encodeURI(user.sub)
@@ -132,14 +131,6 @@ function App(){
     getTotalBgList();
   }
 
-  const getUserInfo = async () => {
-    let encoded = encodeURI(user.sub)
-    const response = await fetch(URL+"user/"+encoded);
-    const data = await response.json();
-    setuserinfo(data[0]);
-};
-
-
   const handleChange = (event) => {
     setNewbg({...newbg, [event.target.id]: event.target.value})
   }
@@ -167,15 +158,10 @@ function App(){
   )
 
   if (error) return <div>{error.message}</div>;
-  
-  // useEffect(() => {
-  //   getUserInfo()
-  // }, []);
-
 
   if (user) {return (
       <div className="App">
-        {/* show list of groups here */}
+        {/* a create group button and the modal of the form */}
         <button
         className="bg-pink-500 text-white active:bg-blue-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
         type="button"
@@ -184,6 +170,8 @@ function App(){
         Create new Group
         </button>
         <CreateGroup user={user} URL={URL} modal={groupModal} modaltoggle={modaltoggle} getGroupList={getGroupList}/>
+        
+        {/* show list of groups here */}
         <UserHome getGroupList={getGroupList} GroupList={GroupList} URL={URL}/>
       </div>
     )}
