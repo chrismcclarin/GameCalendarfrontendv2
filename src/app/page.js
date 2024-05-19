@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react';
-import { useUser } from '@auth0/nextjs-auth0/client';
+import { useUser as Auth} from '@auth0/nextjs-auth0/client';
 import "./globals.css"
 import CreateGroup from './components/createGroup';
 import UserHome from './userHome/UserHomePage';
@@ -82,7 +82,7 @@ function App(){
   // what information is shown in the card data.
   const [show, setShow] = useState(null)
   // User information
-  const { user, error, isLoading } = useUser();
+  const { user, error, isLoading } = Auth();
   // open and close the create group modal
   const [groupModal, setGroupModal] = useState(false);
 

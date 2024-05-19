@@ -1,9 +1,9 @@
 'use client';
 
-import { useUser } from '@auth0/nextjs-auth0/client';
+import { useUser as Auth } from '@auth0/nextjs-auth0/client';
 
 function profile(){
-    const { user, error, isLoading } = useUser();
+    const { user, error, isLoading } = Auth();
 
     if (isLoading) return <div>Loading...</div>;
     if (error) return <div>{error.message}</div>;

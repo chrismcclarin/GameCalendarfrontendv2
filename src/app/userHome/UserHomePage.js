@@ -49,7 +49,7 @@ function UserHome({GroupList, getGroupList, URL}){
 
     useEffect(() => {
         getGroupList()
-    }, []);
+    });
 
     return (
         <div>
