@@ -1,59 +1,79 @@
 'use client';
-import { useState, useEffect } from 'react';
-import {nanoid} from 'nanoid'
-import Link from 'next/link'
+import { useState } from 'react';
+import { useUser as Auth } from '@auth0/nextjs-auth0/client';
 import AddMember from '../components/addMember';
+import GroupList from '../components/grouplist';
+import EventCalendar from '../components/EventCalendar';
 
 // List of all the groups for the logged in User
-function UserHome({GroupList, getGroupList, URL}){
-    const [group, setgroup] = useState(null)
+function UserHome({ GroupList: propGroupList, getGroupList, URL, onCreateGroup, groupListRefreshKey, onMemberAdded: onMemberAddedProp }) {
+    const { user } = Auth();
+    const [selectedGroup, setSelectedGroup] = useState(null);
     const [memberModal, setMemberModal] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
 
-    function modaltoggle() {
-        setMemberModal(!memberModal)
-    }
+    const handleGroupSelect = (group) => {
+        setSelectedGroup(group);
+        setMemberModal(true);
+    };
 
-    function handleClick(group){
-        setgroup(group)
-        modaltoggle()
-    }
+    const handleCreateGroup = () => {
+        // This is handled by the parent component (page.js)
+        if (onCreateGroup) {
+            onCreateGroup();
+        }
+    };
 
-    function groupListing() {
-        return (
-            <>
-                <ul>
-                    {GroupList.map((group)=>{
-                        return (
-                        <li key={nanoid()}>
-                            <Link href={{
-                                pathname: `/groupHomePage/`, 
-                                query: {id: `${encodeURI(group._id)}`}
-                                }}
-                            >
-                                {group.Name}
-                            </Link>
-                            <button
-                                className="bg-pink-500 text-white active:bg-pink-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
-                                type="button"
-                                onClick={() => handleClick(group)}
-                            >
-                            Add Member
-                            </button>
-                        </li>
-                    )})}
-                </ul>
-                <AddMember modaltoggle={modaltoggle} modal={memberModal} URL={URL} group={group} setgroup={setgroup}   />
-            </>
-        )
-    }
+    const modaltoggle = () => {
+        setMemberModal(!memberModal);
+    };
 
-    useEffect(() => {
-        getGroupList()
-    });
+    const handleMemberAdded = () => {
+        // Refresh group list after adding a member
+        if (getGroupList) {
+            getGroupList();
+        }
+        // Trigger GroupList component refresh by incrementing refreshTrigger
+        if (onMemberAddedProp) {
+            onMemberAddedProp();
+        }
+    };
+
+    const handleGroupSettingsUpdated = () => {
+        // Trigger refresh of both group list and calendar
+        if (getGroupList) {
+            getGroupList();
+        }
+        setRefreshKey(prev => prev + 1); // Increment to trigger calendar refresh
+    };
 
     return (
-        <div>
-            {GroupList && groupListing()}
+        <div className="user-home-container flex flex-col md:flex-row gap-4 md:gap-6 p-4 md:p-6">
+            <div className="w-full md:w-auto md:flex-shrink-0 md:flex-[0_0_400px]">
+                <GroupList 
+                    onGroupSelect={handleGroupSelect}
+                    onCreateGroup={handleCreateGroup}
+                    user={user}
+                    URL={URL}
+                    onGroupSettingsUpdated={handleGroupSettingsUpdated}
+                    refreshTrigger={groupListRefreshKey}
+                />
+            </div>
+            
+            {/* Hide calendar on mobile (smaller than md breakpoint) */}
+            <div className="hidden md:block flex-1 min-w-0">
+                <EventCalendar refreshKey={refreshKey} />
+            </div>
+            
+            {selectedGroup && (
+                <AddMember 
+                    modaltoggle={modaltoggle} 
+                    modal={memberModal} 
+                    URL={URL} 
+                    group={selectedGroup}
+                    onMemberAdded={handleMemberAdded}
+                />
+            )}
         </div>
     );
 }

@@ -1,36 +1,59 @@
 'use client'
 import { useState } from 'react';
+import { groupsAPI } from '../../lib/api';
 
-function CreateGroup({user, URL, modal, modaltoggle, getGroupList}){
+function CreateGroup({user, URL, modal, modaltoggle, getGroupList, onGroupCreated}){
 
     const groupForm = {
-        Name: "",
-        Userlist: [
-            user.sub
-        ],
+        name: "",
+        user_id: user?.sub || ""
     }
 
     const [newGroup, setNewGroup] = useState(groupForm)
+    const [errorMessage, setErrorMessage] = useState('')
 
     const handleChange = (event) => {
         setNewGroup({...newGroup, [event.target.id]: event.target.value})
-      }
+        // Clear error message when user starts typing
+        if (errorMessage) {
+            setErrorMessage('')
+        }
+    }
     
-      const onSubmit = () => {      
-        createNewGroup(newGroup);
-        setNewGroup(groupForm)
-        modaltoggle()
-      }
+    const onSubmit = async (e) => {
+        e.preventDefault();
+        if (!newGroup.name.trim()) {
+            alert('Please enter a group name');
+            return;
+        }
+        try {
+            setErrorMessage(''); // Clear any previous errors
+            await createNewGroup(newGroup);
+            setNewGroup(groupForm);
+            modaltoggle();
+        } catch (error) {
+            console.error('Error creating group:', error);
+            // Show the actual error message from the API
+            const errorMsg = error.message || 'Failed to create group. Please try again.';
+            setErrorMessage(errorMsg);
+        }
+    }
 
     const createNewGroup = async (group) => {
-        await fetch(URL+"group/", {
-            method: "POST",
-            headers: {
-                "Content-Type": "Application/json",
-            },
-            body: JSON.stringify(group),
+        // Use groupsAPI.createGroup which automatically includes Authorization header
+        const data = await groupsAPI.createGroup({
+            name: group.name
         });
-        getGroupList()
+        
+        // Refresh the group list after successful creation
+        if (getGroupList) {
+            getGroupList();
+        }
+        // Trigger refresh in GroupList component
+        if (onGroupCreated) {
+            onGroupCreated();
+        }
+        return data;
     }
 
 if (modal) return (
@@ -46,15 +69,31 @@ if (modal) return (
                             Create a new Group
                         </h3>
                     </div>
-                    <form className="relative p-6 flex-auto">
+                    <form onSubmit={onSubmit} className="relative p-6 flex-auto">
                         <div className="mb-3 pt-0">
-                            <input id="Name" onChange={(e)=>handleChange(e)} value={newGroup.Name} type="text" placeholder="Group Name" className="px-3 py-3 placeholder-blueGray-300 text-black relative bg-white bg-white rounded text-sm border-0 shadow outline-none focus:outline-none focus:ring w-full"/>
+                            <div className="relative">
+                                <input 
+                                    id="name" 
+                                    onChange={handleChange} 
+                                    value={newGroup.name} 
+                                    type="text" 
+                                    placeholder="Group Name" 
+                                    required
+                                    maxLength={50}
+                                    className="px-3 py-3 placeholder-blueGray-300 text-black relative bg-white rounded text-sm border-0 shadow outline-none focus:outline-none focus:ring w-full pr-16"
+                                />
+                                <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 pointer-events-none">
+                                    {newGroup.name.length}/50
+                                </span>
+                            </div>
+                            {errorMessage && (
+                                <p className="mt-2 text-sm text-red-600">{errorMessage}</p>
+                            )}
                         </div>
                         <div className="flex items-center justify-end p-6 border-t border-solid border-blueGray-200 rounded-b">
                             <button
                                 className="bg-emerald-500 text-white active:bg-emerald-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
-                                type="button"
-                                onClick={()=>onSubmit()}
+                                type="submit"
                             >
                                 Create Group
                             </button>
@@ -70,20 +109,7 @@ if (modal) return (
                 </div>
             </div>
         </div>
-        
-    )
+    );
 }
 
 export default CreateGroup;
-
-    
-    // const [userinfo, setuserinfo] = useState(null)
-    // const getUserInfo = async () => {
-    //     let encoded = encodeURI(user.sub)
-    //     const response = await fetch(URL+"user/"+encoded);
-    //     const data = await response.json();
-    //     setuserinfo(data[0]);
-    // };
-        // useEffect(() => {
-    //     getUserInfo()
-    //   }, []);
